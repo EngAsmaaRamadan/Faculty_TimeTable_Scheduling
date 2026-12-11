@@ -44,6 +44,22 @@ except ImportError:
 import baseline
 
 
+def save_plot(path):
+    import os as _os
+    import time as _time
+    tmp = path + ".tmp.png"
+    last = None
+    for _ in range(8):
+        try:
+            plt.gcf().savefig(tmp)
+            _os.replace(tmp, path)
+            return
+        except OSError as exc:
+            last = exc
+            _time.sleep(0.8)
+    raise last
+
+
 RESULTS_DIR = "experiments_results"
 
 METHODS = ["Random", "Greedy", "GA", "MA"]
@@ -140,10 +156,11 @@ def average(rows, key):
 
 
 def average_history(histories):
-    shortest = min(len(h) for h in histories)
+    longest = max(len(h) for h in histories)
+    padded = [h + [h[-1]] * (longest - len(h)) for h in histories]
     return [
-        sum(h[i] for h in histories) / len(histories)
-        for i in range(shortest)
+        sum(h[i] for h in padded) / len(padded)
+        for i in range(longest)
     ]
 
 
@@ -204,7 +221,7 @@ def run_dataset(path, runs=RUNS):
         plt.legend()
         plt.grid(True)
         plt.tight_layout()
-        plt.savefig(os.path.join(RESULTS_DIR, "convergence_" + name + ".png"))
+        save_plot(os.path.join(RESULTS_DIR, "convergence_" + name + ".png"))
         plt.close()
 
     # bar chart: hard and soft violations per method
@@ -222,7 +239,7 @@ def run_dataset(path, runs=RUNS):
     plt.legend()
     plt.grid(axis="y")
     plt.tight_layout()
-    plt.savefig(os.path.join(RESULTS_DIR, "comparison_" + name + ".png"))
+    save_plot(os.path.join(RESULTS_DIR, "comparison_" + name + ".png"))
     plt.close()
 
     return name, all_rows

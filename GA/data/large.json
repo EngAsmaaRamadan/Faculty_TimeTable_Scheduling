@@ -1,0 +1,1480 @@
+{
+  "name": "generated_80c_seed42",
+  "days": 5,
+  "slots_per_day": 6,
+  "lecturers": [
+    {
+      "id": "L001"
+    },
+    {
+      "id": "L002"
+    },
+    {
+      "id": "L003"
+    },
+    {
+      "id": "L004"
+    },
+    {
+      "id": "L005"
+    },
+    {
+      "id": "L006"
+    },
+    {
+      "id": "L007"
+    },
+    {
+      "id": "L008"
+    },
+    {
+      "id": "L009"
+    },
+    {
+      "id": "L010"
+    },
+    {
+      "id": "L011"
+    },
+    {
+      "id": "L012"
+    },
+    {
+      "id": "L013"
+    },
+    {
+      "id": "L014"
+    },
+    {
+      "id": "L015"
+    },
+    {
+      "id": "L016"
+    },
+    {
+      "id": "L017"
+    },
+    {
+      "id": "L018"
+    },
+    {
+      "id": "L019"
+    },
+    {
+      "id": "L020"
+    },
+    {
+      "id": "L021"
+    },
+    {
+      "id": "L022"
+    },
+    {
+      "id": "L023"
+    },
+    {
+      "id": "L024"
+    },
+    {
+      "id": "L025"
+    },
+    {
+      "id": "L026"
+    },
+    {
+      "id": "L027"
+    },
+    {
+      "id": "L028"
+    },
+    {
+      "id": "L029"
+    },
+    {
+      "id": "L030"
+    },
+    {
+      "id": "L031"
+    },
+    {
+      "id": "L032"
+    },
+    {
+      "id": "L033"
+    },
+    {
+      "id": "L034"
+    },
+    {
+      "id": "L035"
+    },
+    {
+      "id": "L036"
+    },
+    {
+      "id": "L037"
+    },
+    {
+      "id": "L038"
+    },
+    {
+      "id": "L039"
+    },
+    {
+      "id": "L040"
+    },
+    {
+      "id": "L041"
+    },
+    {
+      "id": "L042"
+    },
+    {
+      "id": "L043"
+    },
+    {
+      "id": "L044"
+    },
+    {
+      "id": "L045"
+    },
+    {
+      "id": "L046"
+    },
+    {
+      "id": "L047"
+    },
+    {
+      "id": "L048"
+    },
+    {
+      "id": "L049"
+    },
+    {
+      "id": "L050"
+    }
+  ],
+  "courses": [
+    {
+      "id": "C001",
+      "num_students": 15,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C002",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C003",
+      "num_students": 90,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C004",
+      "num_students": 100,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C005",
+      "num_students": 60,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C006",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C007",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C008",
+      "num_students": 40,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C009",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C010",
+      "num_students": 15,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C011",
+      "num_students": 40,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C012",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C013",
+      "num_students": 60,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C014",
+      "num_students": 60,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C015",
+      "num_students": 40,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C016",
+      "num_students": 40,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C017",
+      "num_students": 100,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C018",
+      "num_students": 100,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C019",
+      "num_students": 15,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C020",
+      "num_students": 60,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C021",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C022",
+      "num_students": 40,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C023",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C024",
+      "num_students": 100,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C025",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C026",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C027",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C028",
+      "num_students": 40,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C029",
+      "num_students": 90,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C030",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C031",
+      "num_students": 15,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C032",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C033",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C034",
+      "num_students": 25,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C035",
+      "num_students": 60,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C036",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C037",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C038",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C039",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C040",
+      "num_students": 60,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C041",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C042",
+      "num_students": 15,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C043",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C044",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C045",
+      "num_students": 15,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C046",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C047",
+      "num_students": 40,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C048",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C049",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C050",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C051",
+      "num_students": 40,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C052",
+      "num_students": 60,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C053",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C054",
+      "num_students": 25,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C055",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C056",
+      "num_students": 90,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C057",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C058",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C059",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C060",
+      "num_students": 15,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C061",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C062",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C063",
+      "num_students": 15,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C064",
+      "num_students": 15,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C065",
+      "num_students": 25,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C066",
+      "num_students": 90,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C067",
+      "num_students": 90,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C068",
+      "num_students": 25,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C069",
+      "num_students": 100,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C070",
+      "num_students": 40,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C071",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C072",
+      "num_students": 90,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C073",
+      "num_students": 25,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C074",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C075",
+      "num_students": 90,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C076",
+      "num_students": 25,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C077",
+      "num_students": 100,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C078",
+      "num_students": 25,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C079",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C080",
+      "num_students": 25,
+      "min_distinct_days": 2
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R01",
+      "capacity": 20
+    },
+    {
+      "id": "R02",
+      "capacity": 20
+    },
+    {
+      "id": "R03",
+      "capacity": 40
+    },
+    {
+      "id": "R04",
+      "capacity": 30
+    },
+    {
+      "id": "R05",
+      "capacity": 30
+    },
+    {
+      "id": "R06",
+      "capacity": 30
+    },
+    {
+      "id": "R07",
+      "capacity": 20
+    },
+    {
+      "id": "R08",
+      "capacity": 100
+    },
+    {
+      "id": "R09",
+      "capacity": 20
+    },
+    {
+      "id": "R10",
+      "capacity": 100
+    },
+    {
+      "id": "R11",
+      "capacity": 60
+    },
+    {
+      "id": "R12",
+      "capacity": 20
+    }
+  ],
+  "groups": [
+    {
+      "id": "G01",
+      "course_ids": [
+        "C026",
+        "C031",
+        "C034",
+        "C027"
+      ]
+    },
+    {
+      "id": "G02",
+      "course_ids": [
+        "C026",
+        "C032",
+        "C080"
+      ]
+    },
+    {
+      "id": "G03",
+      "course_ids": [
+        "C020",
+        "C014",
+        "C016",
+        "C011",
+        "C015",
+        "C018"
+      ]
+    },
+    {
+      "id": "G04",
+      "course_ids": [
+        "C079",
+        "C001",
+        "C070",
+        "C006"
+      ]
+    },
+    {
+      "id": "G05",
+      "course_ids": [
+        "C048",
+        "C080",
+        "C041",
+        "C064"
+      ]
+    },
+    {
+      "id": "G06",
+      "course_ids": [
+        "C063",
+        "C024",
+        "C066",
+        "C036",
+        "C025"
+      ]
+    },
+    {
+      "id": "G07",
+      "course_ids": [
+        "C029",
+        "C074",
+        "C017",
+        "C007"
+      ]
+    },
+    {
+      "id": "G08",
+      "course_ids": [
+        "C062",
+        "C070",
+        "C005",
+        "C065",
+        "C040"
+      ]
+    },
+    {
+      "id": "G09",
+      "course_ids": [
+        "C051",
+        "C023",
+        "C059",
+        "C016",
+        "C075"
+      ]
+    },
+    {
+      "id": "G10",
+      "course_ids": [
+        "C041",
+        "C002",
+        "C027",
+        "C049",
+        "C060"
+      ]
+    },
+    {
+      "id": "G11",
+      "course_ids": [
+        "C042",
+        "C047",
+        "C079",
+        "C038",
+        "C050",
+        "C056"
+      ]
+    },
+    {
+      "id": "G12",
+      "course_ids": [
+        "C024",
+        "C071",
+        "C034",
+        "C031"
+      ]
+    },
+    {
+      "id": "G13",
+      "course_ids": [
+        "C061",
+        "C079",
+        "C044",
+        "C047",
+        "C009",
+        "C078"
+      ]
+    },
+    {
+      "id": "G14",
+      "course_ids": [
+        "C064",
+        "C055",
+        "C027"
+      ]
+    },
+    {
+      "id": "G15",
+      "course_ids": [
+        "C048",
+        "C047",
+        "C052",
+        "C036"
+      ]
+    },
+    {
+      "id": "G16",
+      "course_ids": [
+        "C024",
+        "C074",
+        "C017",
+        "C030"
+      ]
+    },
+    {
+      "id": "G17",
+      "course_ids": [
+        "C035",
+        "C031",
+        "C072"
+      ]
+    },
+    {
+      "id": "G18",
+      "course_ids": [
+        "C049",
+        "C026",
+        "C019",
+        "C020"
+      ]
+    },
+    {
+      "id": "G19",
+      "course_ids": [
+        "C002",
+        "C023",
+        "C054",
+        "C064",
+        "C008"
+      ]
+    },
+    {
+      "id": "G20",
+      "course_ids": [
+        "C067",
+        "C069",
+        "C041",
+        "C004",
+        "C076"
+      ]
+    },
+    {
+      "id": "G21",
+      "course_ids": [
+        "C039",
+        "C033",
+        "C072",
+        "C073",
+        "C003",
+        "C057",
+        "C077"
+      ]
+    },
+    {
+      "id": "G22",
+      "course_ids": [
+        "C051",
+        "C013",
+        "C021"
+      ]
+    },
+    {
+      "id": "G23",
+      "course_ids": [
+        "C028",
+        "C033",
+        "C061",
+        "C068"
+      ]
+    },
+    {
+      "id": "G24",
+      "course_ids": [
+        "C058",
+        "C043",
+        "C034"
+      ]
+    },
+    {
+      "id": "G25",
+      "course_ids": [
+        "C047",
+        "C072",
+        "C033",
+        "C045"
+      ]
+    },
+    {
+      "id": "G26",
+      "course_ids": [
+        "C053",
+        "C016",
+        "C045"
+      ]
+    },
+    {
+      "id": "G27",
+      "course_ids": [
+        "C074",
+        "C069",
+        "C023"
+      ]
+    },
+    {
+      "id": "G28",
+      "course_ids": [
+        "C046",
+        "C042",
+        "C066",
+        "C063",
+        "C010"
+      ]
+    },
+    {
+      "id": "G29",
+      "course_ids": [
+        "C011",
+        "C049",
+        "C079",
+        "C037"
+      ]
+    },
+    {
+      "id": "G30",
+      "course_ids": [
+        "C019",
+        "C022",
+        "C044",
+        "C054",
+        "C012"
+      ]
+    }
+  ],
+  "lecturer_course_requirements": [
+    [
+      "L031",
+      "C001",
+      2
+    ],
+    [
+      "L008",
+      "C002",
+      2
+    ],
+    [
+      "L024",
+      "C003",
+      2
+    ],
+    [
+      "L026",
+      "C004",
+      4
+    ],
+    [
+      "L028",
+      "C005",
+      4
+    ],
+    [
+      "L011",
+      "C006",
+      3
+    ],
+    [
+      "L015",
+      "C007",
+      2
+    ],
+    [
+      "L002",
+      "C008",
+      3
+    ],
+    [
+      "L032",
+      "C009",
+      2
+    ],
+    [
+      "L021",
+      "C010",
+      2
+    ],
+    [
+      "L018",
+      "C011",
+      2
+    ],
+    [
+      "L012",
+      "C012",
+      4
+    ],
+    [
+      "L009",
+      "C013",
+      4
+    ],
+    [
+      "L035",
+      "C014",
+      2
+    ],
+    [
+      "L016",
+      "C015",
+      4
+    ],
+    [
+      "L040",
+      "C016",
+      4
+    ],
+    [
+      "L047",
+      "C017",
+      2
+    ],
+    [
+      "L010",
+      "C018",
+      2
+    ],
+    [
+      "L025",
+      "C019",
+      3
+    ],
+    [
+      "L017",
+      "C020",
+      2
+    ],
+    [
+      "L019",
+      "C021",
+      3
+    ],
+    [
+      "L045",
+      "C022",
+      2
+    ],
+    [
+      "L014",
+      "C023",
+      2
+    ],
+    [
+      "L006",
+      "C024",
+      4
+    ],
+    [
+      "L042",
+      "C025",
+      2
+    ],
+    [
+      "L013",
+      "C026",
+      2
+    ],
+    [
+      "L039",
+      "C027",
+      2
+    ],
+    [
+      "L027",
+      "C028",
+      3
+    ],
+    [
+      "L043",
+      "C029",
+      4
+    ],
+    [
+      "L041",
+      "C030",
+      4
+    ],
+    [
+      "L029",
+      "C031",
+      2
+    ],
+    [
+      "L022",
+      "C032",
+      3
+    ],
+    [
+      "L036",
+      "C033",
+      2
+    ],
+    [
+      "L020",
+      "C034",
+      3
+    ],
+    [
+      "L037",
+      "C035",
+      3
+    ],
+    [
+      "L046",
+      "C036",
+      3
+    ],
+    [
+      "L038",
+      "C037",
+      2
+    ],
+    [
+      "L034",
+      "C038",
+      4
+    ],
+    [
+      "L030",
+      "C039",
+      4
+    ],
+    [
+      "L004",
+      "C040",
+      4
+    ],
+    [
+      "L001",
+      "C041",
+      2
+    ],
+    [
+      "L005",
+      "C042",
+      3
+    ],
+    [
+      "L003",
+      "C043",
+      2
+    ],
+    [
+      "L007",
+      "C044",
+      2
+    ],
+    [
+      "L048",
+      "C045",
+      4
+    ],
+    [
+      "L023",
+      "C046",
+      3
+    ],
+    [
+      "L050",
+      "C047",
+      4
+    ],
+    [
+      "L049",
+      "C048",
+      2
+    ],
+    [
+      "L033",
+      "C049",
+      2
+    ],
+    [
+      "L044",
+      "C050",
+      3
+    ],
+    [
+      "L021",
+      "C051",
+      2
+    ],
+    [
+      "L039",
+      "C052",
+      2
+    ],
+    [
+      "L007",
+      "C053",
+      4
+    ],
+    [
+      "L001",
+      "C054",
+      4
+    ],
+    [
+      "L038",
+      "C055",
+      2
+    ],
+    [
+      "L008",
+      "C056",
+      4
+    ],
+    [
+      "L024",
+      "C057",
+      2
+    ],
+    [
+      "L003",
+      "C058",
+      2
+    ],
+    [
+      "L013",
+      "C059",
+      2
+    ],
+    [
+      "L018",
+      "C060",
+      3
+    ],
+    [
+      "L045",
+      "C061",
+      3
+    ],
+    [
+      "L017",
+      "C062",
+      2
+    ],
+    [
+      "L047",
+      "C063",
+      2
+    ],
+    [
+      "L049",
+      "C064",
+      3
+    ],
+    [
+      "L035",
+      "C065",
+      2
+    ],
+    [
+      "L014",
+      "C066",
+      3
+    ],
+    [
+      "L031",
+      "C067",
+      3
+    ],
+    [
+      "L033",
+      "C068",
+      3
+    ],
+    [
+      "L029",
+      "C069",
+      4
+    ],
+    [
+      "L015",
+      "C070",
+      4
+    ],
+    [
+      "L036",
+      "C071",
+      4
+    ],
+    [
+      "L042",
+      "C072",
+      3
+    ],
+    [
+      "L010",
+      "C073",
+      2
+    ],
+    [
+      "L032",
+      "C074",
+      2
+    ],
+    [
+      "L046",
+      "C075",
+      4
+    ],
+    [
+      "L037",
+      "C076",
+      4
+    ],
+    [
+      "L044",
+      "C077",
+      2
+    ],
+    [
+      "L005",
+      "C078",
+      2
+    ],
+    [
+      "L011",
+      "C079",
+      2
+    ],
+    [
+      "L027",
+      "C080",
+      4
+    ]
+  ],
+  "forbidden_slots": [
+    [
+      "C009",
+      0,
+      1
+    ],
+    [
+      "C009",
+      1,
+      3
+    ],
+    [
+      "C009",
+      1,
+      5
+    ],
+    [
+      "C009",
+      2,
+      5
+    ],
+    [
+      "C010",
+      0,
+      0
+    ],
+    [
+      "C010",
+      3,
+      4
+    ],
+    [
+      "C014",
+      1,
+      0
+    ],
+    [
+      "C014",
+      1,
+      1
+    ],
+    [
+      "C014",
+      2,
+      3
+    ],
+    [
+      "C014",
+      3,
+      2
+    ],
+    [
+      "C016",
+      0,
+      0
+    ],
+    [
+      "C016",
+      2,
+      2
+    ],
+    [
+      "C022",
+      3,
+      5
+    ],
+    [
+      "C022",
+      4,
+      1
+    ],
+    [
+      "C022",
+      4,
+      3
+    ],
+    [
+      "C022",
+      4,
+      4
+    ],
+    [
+      "C033",
+      2,
+      2
+    ],
+    [
+      "C033",
+      3,
+      4
+    ],
+    [
+      "C034",
+      0,
+      3
+    ],
+    [
+      "C034",
+      2,
+      4
+    ],
+    [
+      "C034",
+      3,
+      2
+    ],
+    [
+      "C036",
+      1,
+      3
+    ],
+    [
+      "C036",
+      3,
+      1
+    ],
+    [
+      "C036",
+      4,
+      3
+    ],
+    [
+      "C060",
+      1,
+      0
+    ],
+    [
+      "C060",
+      4,
+      0
+    ],
+    [
+      "C062",
+      0,
+      1
+    ],
+    [
+      "C062",
+      0,
+      3
+    ],
+    [
+      "C069",
+      1,
+      0
+    ],
+    [
+      "C069",
+      2,
+      3
+    ],
+    [
+      "C070",
+      0,
+      0
+    ],
+    [
+      "C070",
+      1,
+      1
+    ],
+    [
+      "C070",
+      2,
+      3
+    ],
+    [
+      "C079",
+      1,
+      3
+    ],
+    [
+      "C079",
+      1,
+      5
+    ],
+    [
+      "C079",
+      2,
+      2
+    ],
+    [
+      "C079",
+      3,
+      5
+    ]
+  ]
+}

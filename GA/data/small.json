@@ -1,0 +1,172 @@
+{
+  "name": "generated_8c_seed42",
+  "days": 5,
+  "slots_per_day": 6,
+  "lecturers": [
+    {
+      "id": "L001"
+    },
+    {
+      "id": "L002"
+    },
+    {
+      "id": "L003"
+    },
+    {
+      "id": "L004"
+    },
+    {
+      "id": "L005"
+    }
+  ],
+  "courses": [
+    {
+      "id": "C001",
+      "num_students": 25,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C002",
+      "num_students": 15,
+      "min_distinct_days": 3
+    },
+    {
+      "id": "C003",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C004",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C005",
+      "num_students": 15,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C006",
+      "num_students": 40,
+      "min_distinct_days": 2
+    },
+    {
+      "id": "C007",
+      "num_students": 40,
+      "min_distinct_days": 1
+    },
+    {
+      "id": "C008",
+      "num_students": 40,
+      "min_distinct_days": 3
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R01",
+      "capacity": 20
+    },
+    {
+      "id": "R02",
+      "capacity": 20
+    },
+    {
+      "id": "R03",
+      "capacity": 40
+    }
+  ],
+  "groups": [
+    {
+      "id": "G01",
+      "course_ids": [
+        "C004",
+        "C002",
+        "C008"
+      ]
+    },
+    {
+      "id": "G02",
+      "course_ids": [
+        "C005",
+        "C006",
+        "C007",
+        "C008"
+      ]
+    },
+    {
+      "id": "G03",
+      "course_ids": [
+        "C006",
+        "C007",
+        "C001"
+      ]
+    },
+    {
+      "id": "G04",
+      "course_ids": [
+        "C001",
+        "C007",
+        "C003"
+      ]
+    }
+  ],
+  "lecturer_course_requirements": [
+    [
+      "L005",
+      "C001",
+      2
+    ],
+    [
+      "L004",
+      "C002",
+      4
+    ],
+    [
+      "L002",
+      "C003",
+      4
+    ],
+    [
+      "L003",
+      "C004",
+      4
+    ],
+    [
+      "L001",
+      "C005",
+      2
+    ],
+    [
+      "L005",
+      "C006",
+      2
+    ],
+    [
+      "L001",
+      "C007",
+      2
+    ],
+    [
+      "L002",
+      "C008",
+      4
+    ]
+  ],
+  "forbidden_slots": [
+    [
+      "C002",
+      2,
+      1
+    ],
+    [
+      "C002",
+      3,
+      1
+    ],
+    [
+      "C002",
+      3,
+      3
+    ]
+  ]
+}
