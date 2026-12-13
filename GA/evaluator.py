@@ -24,6 +24,11 @@ class TimetableEvaluator:
     def __init__(
         self,
         valid_combinations: Set[Tuple[str, str]],
+        course_sizes=None,
+        room_capacities=None,
+        forbidden_slots=None,
+        course_min_days=None,
+        conflicting_pairs=None,
         hard_penalty: int = 1000,
         soft_penalty: int = 10,
     ):
@@ -35,6 +40,11 @@ class TimetableEvaluator:
             soft_penalty: Lower penalty weight for soft constraint violations.
         """
         self.valid_combinations = valid_combinations
+        self.course_sizes = course_sizes or {}
+        self.room_capacities = room_capacities or {}
+        self.forbidden_slots = set(tuple(x) for x in (forbidden_slots or []))
+        self.course_min_days = course_min_days or {}
+        self.conflicting_pairs = set(tuple(sorted((str(a), str(b)))) for a, b in (conflicting_pairs or []))
         self.hard_penalty = hard_penalty
         self.soft_penalty = soft_penalty
 
@@ -71,6 +81,24 @@ class TimetableEvaluator:
             else:
                 room_schedule.add((gene.room_id, time_key))
 
+            # 4. Room capacity must fit all students in the course.
+            required = self.course_sizes.get(str(gene.course_id), 0)
+            available = self.room_capacities.get(str(gene.room_id), 0)
+            if available < required:
+                violations += 1
+
+            # 5. A course cannot be scheduled in a forbidden slot.
+            if (str(gene.course_id), int(gene.day), int(gene.timeslot)) in self.forbidden_slots:
+                violations += 1
+        #for course-pair overlap problem
+        if self.conflicting_pairs:
+            course_slots: Dict[str, Set[Tuple[int, int]]] = defaultdict(set)
+            for gene in timetable:
+                course_slots[str(gene.course_id)].add((gene.day, gene.timeslot))
+
+            for a, b in self.conflicting_pairs:
+                violations += len(course_slots.get(a, set()) & course_slots.get(b, set()))
+
         return violations
 
     def evaluate_soft_constraints(self, timetable: List[LectureGene]) -> int:
@@ -101,7 +129,15 @@ class TimetableEvaluator:
             )
             violations += len(overlapping_slots)
 
-        # 2. Check Schedule Compactness (Minimize gaps for student batches)
+        # 2. Respect the minimum number of distinct teaching days per course.
+        course_days = defaultdict(set)
+        for gene in timetable:
+            course_days[gene.course_id].add(gene.day)
+        for course_id, minimum in self.course_min_days.items():
+            missing = max(0, int(minimum) - len(course_days.get(course_id, set())))
+            violations += missing
+
+        # 3. Check Schedule Compactness (Minimize gaps for student batches)
         for (batch_id, day), slots in batch_daily_slots.items():
             if len(slots) > 1:
                 sorted_slots = sorted(slots)

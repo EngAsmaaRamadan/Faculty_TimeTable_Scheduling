@@ -1,5 +1,13 @@
+from pathlib import Path
 import random
 from copy import deepcopy
+import sys
+
+BASE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BASE_DIR.parent
+
+sys.path.append(str(ROOT_DIR / "Data Model"))
+sys.path.append(str(ROOT_DIR / "MA"))
 
 from data_model import Dataset
 
@@ -8,8 +16,8 @@ from evaluator import LectureGene
 from loader import load_dataset
 from dataset_io import load_json
 
-
-DATASET_FILE = "data/small.json"
+BASE_DIR = Path(__file__).resolve().parent
+DATASET_FILE = str(BASE_DIR.parent / "Data Model" / "data" / "small.json")
 
 POPULATION_SIZE = 50
 
@@ -22,30 +30,30 @@ def load_ga_dataset():
 def get_group_courses(group):
     return group.course_ids
 
+
 def build_events(dataset):
     events = []
 
     for key, lecture_count in dataset.lecturer_course_requirements.items():
-
         lecturer_id, course_id = key
 
-        group_ids = []
-
+        groups_for_course = []
         for group in dataset.groups:
             if course_id in group.course_ids:
-                group_ids.append(str(group.id))
+                groups_for_course.append(str(group.id))
 
-        if group_ids:
-            batch_id = "|".join(sorted(group_ids))
-        else:
-            batch_id = str(course_id)
+        if not groups_for_course:
+            groups_for_course = [str(course_id)]
 
-        for _ in range(lecture_count):
-            events.append({
-                "course_id": str(course_id),
-                "lecturer_id": str(lecturer_id),
-                "batch_id": batch_id
-            })
+        lectures_per_group = lecture_count // len(groups_for_course)
+
+        for group_id in groups_for_course:
+            for _ in range(lectures_per_group):
+                events.append({
+                    "course_id": str(course_id),
+                    "lecturer_id": str(lecturer_id),
+                    "batch_id": group_id
+                })
 
     return events
 
@@ -54,17 +62,25 @@ def create_random_chromosome(dataset, events):
 
     days = list(range(dataset.days))
     timeslots = list(range(dataset.slots_per_day))
-    room_ids = [str(room.id) for room in dataset.rooms]
-
-    if not room_ids:
+    if not dataset.rooms:
         raise ValueError("No rooms found in dataset.")
 
+    course_sizes = {str(c.id): int(c.num_students) for c in dataset.courses}
+
     for event in events:
+        course_id = str(event["course_id"])
+        required = course_sizes.get(course_id, 0)
+        suitable_rooms = [r for r in dataset.rooms if int(r.capacity) >= required]
+        if not suitable_rooms:
+            raise ValueError(
+                f"No room can fit course {course_id}: {required} students. "
+                "Please increase a room capacity or add a larger room in the dataset."
+            )
         gene = LectureGene(
-            course_id=event["course_id"],
+            course_id=course_id,
             lecturer_id=event["lecturer_id"],
             batch_id=event["batch_id"],
-            room_id=random.choice(room_ids),
+            room_id=str(random.choice(suitable_rooms).id),
             day=random.choice(days),
             timeslot=random.choice(timeslots)
         )
@@ -84,7 +100,7 @@ def create_initial_population(dataset, population_size=POPULATION_SIZE):
         chromosome = create_random_chromosome(dataset, events)
         population.append(chromosome)
 
-    return deepcopy(population)
+    return population
 
 def get_ga_resources(dataset):
     days = list(range(dataset.days))
@@ -93,24 +109,36 @@ def get_ga_resources(dataset):
 
     return days, timeslots, room_ids
 
+
 def get_valid_combinations(dataset):
-    valid_pairs = set()
-
     course_groups = {}
-
     for group in dataset.groups:
         for course_id in group.course_ids:
-            course_groups.setdefault(str(course_id), set()).add( str(group.id) )
+            course_groups.setdefault(str(course_id), set()).add(str(group.id))
 
+    valid_pairs = set()
     course_ids = list(course_groups.keys())
 
     for i in range(len(course_ids)):
         for j in range(i + 1, len(course_ids)):
-
-            course1 = course_ids[i]
-            course2 = course_ids[j]
-
-            if course_groups[course1].isdisjoint( course_groups[course2] ):
-                valid_pairs.add( tuple(sorted((course1, course2))) )
+            course1, course2 = course_ids[i], course_ids[j]
+            if course_groups[course1].isdisjoint(course_groups[course2]):
+                valid_pairs.add(tuple(sorted((course1, course2))))
 
     return valid_pairs
+
+
+def get_conflicting_pairs(dataset):
+    course_groups = {}
+    for group in dataset.groups:
+        for course_id in group.course_ids:
+            course_groups.setdefault(str(course_id), set()).add(str(group.id))
+
+    pairs = set()
+    ids = list(course_groups.keys())
+    for i in range(len(ids)):
+        for j in range(i + 1, len(ids)):
+            a, b = ids[i], ids[j]
+            if not course_groups[a].isdisjoint(course_groups[b]):
+                pairs.add(tuple(sorted((a, b))))
+    return pairs

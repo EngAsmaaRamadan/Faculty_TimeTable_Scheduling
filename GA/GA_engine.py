@@ -30,10 +30,11 @@ class GeneticAlgorithm:
         crossover_rate=0.85,
         generations=200,
         mutation_rate=0.05,
-        patience=40
+        patience=40,
+        suitable_rooms=None
     ):
         self.evaluator = evaluator
-        self.population = deepcopy(initial_population)
+        self.population = initial_population
 
         self.days = days
         self.timeslots = timeslots
@@ -47,6 +48,7 @@ class GeneticAlgorithm:
         self.generations = generations
         self.mutation_rate = mutation_rate
         self.patience = patience
+        self.suitable_rooms = suitable_rooms
 
         self.selection_methods = {
             "Roulette": roulette_selection,
@@ -66,6 +68,7 @@ class GeneticAlgorithm:
             "Room Only": room_mutation,
             "Swap": swap_mutation
         }
+
 
     def evaluate_population(self):
         results = []
@@ -152,7 +155,8 @@ class GeneticAlgorithm:
                 self.days,
                 self.timeslots,
                 self.room_ids,
-                self.mutation_rate
+                self.mutation_rate,
+                self.suitable_rooms
             )
 
             child2 = mutation(
@@ -160,7 +164,8 @@ class GeneticAlgorithm:
                 self.days,
                 self.timeslots,
                 self.room_ids,
-                self.mutation_rate
+                self.mutation_rate,
+                self.suitable_rooms
             )
 
             new_population.append(child1)

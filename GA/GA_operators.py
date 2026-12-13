@@ -71,24 +71,26 @@ def uniform_crossover(parent1, parent2):
     return child1, child2
 
 #  MUTATION 
-
-def random_mutation(chromosome, days, timeslots, room_ids, rate):
+def random_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None):
     result = chromosome[:]
-
     for i, gene in enumerate(result):
         if random.random() < rate:
-
-            choice = random.choice( ["day", "timeslot", "room_id"] )
-
+            choice = random.choice(["day", "timeslot", "room_id"])
             if choice == "day":
-                result[i] = replace( gene, day=random.choice(days) )
-
+                result[i] = replace(gene, day=random.choice(days))
             elif choice == "timeslot":
-                result[i] = replace( gene, timeslot=random.choice(timeslots) )
-
+                result[i] = replace(gene, timeslot=random.choice(timeslots))
             else:
-                result[i] = replace( gene, room_id=random.choice(room_ids) )
+                allowed = suitable_rooms.get(gene.course_id, room_ids) if suitable_rooms else room_ids
+                result[i] = replace(gene, room_id=random.choice(allowed))
+    return result
 
+def room_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None):
+    result = chromosome[:]
+    for i, gene in enumerate(result):
+        if random.random() < rate:
+            allowed = suitable_rooms.get(gene.course_id, room_ids) if suitable_rooms else room_ids
+            result[i] = replace(gene, room_id=random.choice(allowed))
     return result
 
 def time_mutation(chromosome, days, timeslots, room_ids, rate):
@@ -97,15 +99,6 @@ def time_mutation(chromosome, days, timeslots, room_ids, rate):
     for i, gene in enumerate(result):
         if random.random() < rate:
             result[i] = replace( gene, day=random.choice(days), timeslot=random.choice(timeslots) )
-
-    return result
-
-def room_mutation(chromosome, days, timeslots, room_ids, rate):
-    result = chromosome[:]
-
-    for i, gene in enumerate(result):
-        if random.random() < rate:
-            result[i] = replace( gene, room_id=random.choice(room_ids) )
 
     return result
 
