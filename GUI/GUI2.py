@@ -2,6 +2,7 @@ import traceback
 import os
 import sys
 import threading
+import matplotlib
 import queue
 from pathlib import Path
 import tkinter as tk
@@ -21,8 +22,6 @@ sys.path.append(str(ROOT_DIR / "MA"))
 sys.path.append(str(ROOT_DIR / "GA"))
 
 # --- matplotlib: MUST select TkAgg before importing any backend ------
-import matplotlib
-import baseline
 
 matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
@@ -136,8 +135,10 @@ class WorkerThread(threading.Thread):
             algorithm = MemeticAlgorithm(
                 local_search_steps=self.config["ls_steps"],
                 local_search_rate=self.config["ls_rate"],
-                neighbours_per_step=self.config["ls_neighbours"],
-                use_delta_evaluation=True,
+               #neighbours_per_step=self.config["ls_neighbours"],
+                neighbours_per_step=8,
+
+              use_delta_evaluation=False,
                 **common
             )
         else:
@@ -159,8 +160,11 @@ class WorkerThread(threading.Thread):
             extra_kwargs = dict(
                 local_search_steps=self.config["ls_steps"],
                 local_search_rate=self.config["ls_rate"],
-                neighbours_per_step=self.config["ls_neighbours"],
-                use_delta_evaluation=True
+               # neighbours_per_step=self.config["ls_neighbours"],
+                neighbours_per_step=8,
+
+               # use_delta_evaluation=True
+                use_delta_evaluation=False
             )
 
         total = len(SELECTION_METHODS) * len(CROSSOVER_METHODS) * len(MUTATION_METHODS)
@@ -205,7 +209,11 @@ class WorkerThread(threading.Thread):
             selection_name=self.config["selection"],
             crossover_name=self.config["crossover"],
             mutation_name=self.config["mutation"],
+            crossover_rate=self.config["crossover_rate"],
             generations=self.config["generations"],
+            mutation_rate=self.config["mutation_rate"],
+            patience=self.config["patience"],
+
             suitable_rooms=suitable_rooms
         )
         ga_res = ga.run()
@@ -217,8 +225,16 @@ class WorkerThread(threading.Thread):
             selection_name=self.config["selection"],
             crossover_name=self.config["crossover"],
             mutation_name=self.config["mutation"],
+            crossover_rate=self.config["crossover_rate"],# <___>
             generations=self.config["generations"],
+            mutation_rate=self.config["mutation_rate"],  # <___>
+            patience=self.config["patience"],# <___>
             local_search_steps=self.config["ls_steps"],
+            local_search_rate=self.config["ls_rate"],  # <___>
+            neighbours_per_step=8,  # <___>
+            use_delta_evaluation=False, # <___>
+
+
             suitable_rooms=suitable_rooms
         )
         ma_res = ma.run()
@@ -305,7 +321,7 @@ class App:
 
         self.ls_steps_spin = self._spin("LS steps (MA)", 0, 200, 50, row); row += 1
         self.ls_rate_spin = self._spin("LS rate (MA)", 0.0, 1.0, 0.5, row, step=0.05); row += 1
-        self.ls_neigh_spin = self._spin("LS neighbours (MA)", 1, 50, 8, row); row += 1
+        #self.ls_neigh_spin = self._spin("LS neighbours (MA)", 1, 50, 8, row); row += 1
 
         # BUTTONS
         self.run_btn = ttk.Button(self.controls, text="Run once", command=self._on_run)
@@ -344,7 +360,7 @@ class App:
 
     def _on_algo_change(self, event=None):
         state = "normal" if self.algo_box.get() == "MA" else "disabled"
-        for w in (self.ls_steps_spin, self.ls_rate_spin, self.ls_neigh_spin):
+        for w in (self.ls_steps_spin, self.ls_rate_spin):#, self.ls_neigh_spin):
             w.config(state=state)
 
     # ------------------------------------------------------------------
@@ -492,7 +508,7 @@ class App:
                 "mutation_rate": float(self.mrate_spin.get()),
                 "ls_steps": int(self.ls_steps_spin.get()),
                 "ls_rate": float(self.ls_rate_spin.get()),
-                "ls_neighbours": int(self.ls_neigh_spin.get()),
+              #  "ls_neighbours": int(self.ls_neigh_spin.get()),
                 "algorithm": self.algo_box.get(),
                 "selection": self.sel_box.get(),
                 "crossover": self.xover_box.get(),
