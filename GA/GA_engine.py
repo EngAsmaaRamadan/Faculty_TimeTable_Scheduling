@@ -12,7 +12,8 @@ from GA_operators import (
     random_mutation,
     time_mutation,
     room_mutation,
-    swap_mutation
+    swap_mutation,
+    guided_mutation
 )
 
 class GeneticAlgorithm:
@@ -66,7 +67,8 @@ class GeneticAlgorithm:
             "Random": random_mutation,
             "Time Only": time_mutation,
             "Room Only": room_mutation,
-            "Swap": swap_mutation
+            "Swap": swap_mutation,
+            "Guided": guided_mutation
         }
 
 
@@ -157,7 +159,8 @@ class GeneticAlgorithm:
                 self.timeslots,
                 self.room_ids,
                 self.mutation_rate,
-                self.suitable_rooms
+                self.suitable_rooms,
+                evaluator=self.evaluator
             )
 
             child2 = mutation(
@@ -166,7 +169,8 @@ class GeneticAlgorithm:
                 self.timeslots,
                 self.room_ids,
                 self.mutation_rate,
-                self.suitable_rooms
+                self.suitable_rooms,
+                evaluator=self.evaluator
             )
 
             new_population.append(child1)

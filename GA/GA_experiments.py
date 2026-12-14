@@ -1,11 +1,20 @@
-import random,sys
+import random, sys
 from pathlib import Path
+
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
-
 sys.path.append(str(ROOT_DIR / "GA"))
+
+from GA_engine import GeneticAlgorithm
+from GA_operators import (
+    SELECTION_METHODS,
+    CROSSOVER_METHODS,
+    MUTATION_METHODS
+)
+from GA_dataset import create_initial_population, POPULATION_SIZE
+
 def run_all_experiments(
-    dataset,                    # ← بدل initial_population
+    dataset,
     evaluator,
     days, timeslots, room_ids,
     crossover_rate=0.85,
@@ -14,7 +23,6 @@ def run_all_experiments(
     seed=42,
     suitable_rooms=None,
 ):
-    from GA_dataset import create_initial_population, POPULATION_SIZE
     results = []
     total = len(SELECTION_METHODS) * len(CROSSOVER_METHODS) * len(MUTATION_METHODS)
     counter = 0

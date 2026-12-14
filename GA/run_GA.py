@@ -18,13 +18,13 @@ from evaluator import TimetableEvaluator
 from GA_experiments import run_all_experiments
 from GA_visualization import plot_all_combinations
 
-suitable_rooms = get_suitable_rooms(dataset)
 
 def main():
     print("=== Running GA Experiments ===")
     dataset = load_ga_dataset()
     days, timeslots, room_ids = get_ga_resources(dataset)
 
+    suitable_rooms = get_suitable_rooms(dataset)
     evaluator = TimetableEvaluator(
         valid_combinations=get_valid_combinations(dataset),
         course_sizes={str(c.id): int(c.num_students) for c in dataset.courses},
@@ -35,12 +35,10 @@ def main():
         conflicting_pairs=get_conflicting_pairs(dataset)
     )
 
-    initial_population = create_initial_population(dataset, 50)
-
     # Run all 36 GA combinations
     results = run_all_experiments(
         evaluator=evaluator,
-        initial_population=initial_population,
+        dataset=dataset,
         days=days, timeslots=timeslots, room_ids=room_ids,
         generations=500,
         patience=60,

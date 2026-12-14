@@ -71,7 +71,7 @@ def uniform_crossover(parent1, parent2):
     return child1, child2
 
 #  MUTATION 
-def random_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None):
+def random_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None, **kwargs):
     result = chromosome[:]
     for i, gene in enumerate(result):
         if random.random() < rate:
@@ -85,7 +85,7 @@ def random_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=
                 result[i] = replace(gene, room_id=random.choice(allowed))
     return result
 
-def room_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None):
+def room_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None, **kwargs):
     result = chromosome[:]
     for i, gene in enumerate(result):
         if random.random() < rate:
@@ -93,7 +93,7 @@ def room_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=No
             result[i] = replace(gene, room_id=random.choice(allowed))
     return result
 
-def time_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None):
+def time_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None, **kwargs):
     result = chromosome[:]
 
     for i, gene in enumerate(result):
@@ -102,7 +102,7 @@ def time_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=No
 
     return result
 
-def swap_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None):
+def swap_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None, **kwargs):
     result = chromosome[:]
     if len(result) >= 2 and random.random() < rate:
         i, j = random.sample(range(len(result)), 2)

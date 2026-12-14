@@ -1,6 +1,8 @@
 import matplotlib.pyplot as plt
 
 path = "./experiments_results/"
+import os
+os.makedirs("./experiments_results/", exist_ok=True)
 
 def plot_all_combinations(results):
     names = [
