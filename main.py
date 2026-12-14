@@ -1,3 +1,7 @@
 from pathlib import Path
 import runpy
-runpy.run_path(str(Path(__file__).resolve().parent / "GA" / "gui.py"), run_name="__main__")
+
+if __name__ == "__main__":
+    gui_path = Path(__file__).resolve().parent / "GUI" / "GUI2.py"
+
+    runpy.run_path(str(gui_path), run_name="__main__")

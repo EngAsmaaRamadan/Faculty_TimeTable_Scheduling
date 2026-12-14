@@ -21,11 +21,13 @@ DATASET_FILE = str(BASE_DIR.parent / "Data Model" / "data" / "small.json")
 
 POPULATION_SIZE = 50
 
-def load_ga_dataset():
-    if DATASET_FILE.lower().endswith(".json"):
-        return load_json(DATASET_FILE)
 
-    return load_dataset(DATASET_FILE)
+def load_ga_dataset(dataset_path=None):
+    file_to_load = dataset_path if dataset_path else DATASET_FILE
+
+    if file_to_load.lower().endswith(".json"):
+        return load_json(file_to_load)
+    return load_dataset(file_to_load)
 
 def get_group_courses(group):
     return group.course_ids

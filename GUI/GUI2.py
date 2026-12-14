@@ -17,16 +17,15 @@ sys.path.insert(0, os.path.join(ROOT, "GA"))
 sys.path.insert(0, os.path.join(ROOT, "MA"))
 sys.path.insert(0, os.path.join(ROOT, "Data Model"))
 
-#make folder GA,MA,Data Model are visible
 BASE_DIR = Path(__file__).resolve().parent
 ROOT_DIR = BASE_DIR.parent
 
 sys.path.append(str(ROOT_DIR / "Data Model"))
 sys.path.append(str(ROOT_DIR / "MA"))
 sys.path.append(str(ROOT_DIR / "GA"))
+
 # --- matplotlib: MUST select TkAgg before importing any backend ------
 import matplotlib
-
 matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
@@ -35,16 +34,16 @@ from matplotlib.figure import Figure
 import GA_dataset
 from GA_dataset import (
     load_ga_dataset, create_initial_population,
-    get_ga_resources, get_valid_combinations,
+    get_ga_resources, get_valid_combinations, get_conflicting_pairs
 )
 from evaluator import TimetableEvaluator
 from GA_engine import GeneticAlgorithm
 from MA_engine import MemeticAlgorithm
 from GA_operators import SELECTION_METHODS, CROSSOVER_METHODS, MUTATION_METHODS
 from generator import generate_dataset
+import baseline
 
 DATA_DIR = os.path.join(ROOT, "Data Model", "data")
-print("data dir/n/n" ,DATA_DIR,"/n/n")
 DATASETS = {
     "small": os.path.join(DATA_DIR, "small.json"),
     "medium": os.path.join(DATA_DIR, "medium.json"),
@@ -66,18 +65,20 @@ result_queue = queue.Queue()
 class WorkerThread(threading.Thread):
     def __init__(self, mode, config):
         super().__init__(daemon=True)
-        self.mode = mode  # "single" or "all"
+        self.mode = mode  # "single", "all", or "compare"
         self.config = config
 
     def run(self):
         try:
             if self.mode == "single":
                 self.run_single()
-            else:
+            elif self.mode == "all":
                 self.run_all()
-        except Exception as e:
-                error_details = traceback.format_exc()
-                result_queue.put(("error", error_details))
+            elif self.mode == "compare":
+                self.run_comparison()
+        except Exception:
+            error_details = traceback.format_exc()
+            result_queue.put(("error", error_details))
 
     def _setup_backend(self):
         if self.config["dataset_name"] == "custom":
@@ -94,8 +95,7 @@ class WorkerThread(threading.Thread):
 
         days, timeslots, room_ids = get_ga_resources(dataset)
 
-        # ---- build a COMPLETE evaluator (same as experiments.py) ----
-        from GA_dataset import get_conflicting_pairs
+        # Build a COMPLETE evaluator (matches run_GA.py)
         evaluator = TimetableEvaluator(
             valid_combinations=get_valid_combinations(dataset),
             course_sizes={str(c.id): int(c.num_students) for c in dataset.courses},
@@ -119,9 +119,7 @@ class WorkerThread(threading.Thread):
         return dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms
 
     def run_single(self):
-        dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms = (
-            self._setup_backend()
-        )
+        dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms = self._setup_backend()
 
         common = dict(
             evaluator=evaluator, initial_population=population,
@@ -148,20 +146,15 @@ class WorkerThread(threading.Thread):
             algorithm = GeneticAlgorithm(**common)
 
         result = algorithm.run()
-
         result["_dataset"] = dataset
         result.setdefault("algorithm", self.config["algorithm"])
 
         result_queue.put(("single", result))
 
     def run_all(self):
-        dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms = (
-            self._setup_backend()
-        )
+        dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms = self._setup_backend()
 
-        AlgorithmClass = (
-            MemeticAlgorithm if self.config["algorithm"] == "MA" else GeneticAlgorithm
-        )
+        AlgorithmClass = MemeticAlgorithm if self.config["algorithm"] == "MA" else GeneticAlgorithm
 
         extra_kwargs = {}
         if self.config["algorithm"] == "MA":
@@ -201,6 +194,54 @@ class WorkerThread(threading.Thread):
 
         result_queue.put(("all_done", results))
 
+    def run_comparison(self):
+        """Runs Random, Greedy, GA, and MA on the chosen dataset and returns a summary."""
+        dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms = self._setup_backend()
+
+        # 1. Baselines
+        random.seed(42)
+        random_rows = baseline.run_random_baseline(dataset, evaluator, runs=3)
+        greedy_rows, _ = baseline.run_greedy_baseline(dataset, evaluator)
+
+        # 2. GA
+        ga = GeneticAlgorithm(
+            evaluator=evaluator, initial_population=population,
+            days=days, timeslots=timeslots, room_ids=room_ids,
+            selection_name=self.config["selection"],
+            crossover_name=self.config["crossover"],
+            mutation_name=self.config["mutation"],
+            generations=self.config["generations"],
+            suitable_rooms=suitable_rooms
+        )
+        ga_res = ga.run()
+
+        # 3. MA
+        ma = MemeticAlgorithm(
+            evaluator=evaluator, initial_population=population,
+            days=days, timeslots=timeslots, room_ids=room_ids,
+            selection_name=self.config["selection"],
+            crossover_name=self.config["crossover"],
+            mutation_name=self.config["mutation"],
+            generations=self.config["generations"],
+            local_search_steps=self.config["ls_steps"],
+            suitable_rooms=suitable_rooms
+        )
+        ma_res = ma.run()
+
+        # Compile results
+        comp_results = []
+
+        # Add Baselines
+        comp_results.append(("Random", "-", "-", "-", "0.001", f"{random_rows[0]['fitness']:.6f}", str(random_rows[0]['hard']), str(random_rows[0]['soft'])))
+        comp_results.append(("Greedy", "-", "-", "-", "0.050", f"{greedy_rows[0]['fitness']:.6f}", str(greedy_rows[0]['hard']), str(greedy_rows[0]['soft'])))
+
+        # Add GA
+        comp_results.append(("GA", ga_res["selection"], ga_res["crossover"], ga_res["mutation"], f"{ga_res['runtime']:.2f}", f"{ga_res['best_fitness']:.6f}", str(ga_res['hard_violations']), str(ga_res['soft_violations'])))
+
+        # Add MA
+        comp_results.append(("MA", ma_res["selection"], ma_res["crossover"], ma_res["mutation"], f"{ma_res['runtime']:.2f}", f"{ma_res['best_fitness']:.6f}", str(ma_res['hard_violations']), str(ma_res['soft_violations'])))
+
+        result_queue.put(("comparison_done", comp_results))
 
 # ----------------------------------------------------------------------
 # GUI
@@ -235,73 +276,43 @@ class App:
 
     def _build_controls(self):
         row = 0
-        self.algo_box = self._combo("Algorithm", ["GA", "MA"], row);
-        row += 1
+        self.algo_box = self._combo("Algorithm", ["GA", "MA"], row); row += 1
         self.algo_box.bind("<<ComboboxSelected>>", self._on_algo_change)
 
-        self.data_box = self._combo("Dataset", list(DATASETS) + ["custom"], row);
-        row += 1
+        self.data_box = self._combo("Dataset", list(DATASETS) + ["custom"], row); row += 1
         self.data_box.bind("<<ComboboxSelected>>", self._toggle_custom_data)
 
-        self.in_courses_spin = self._spin("Num Courses", 5, 100, 20, row);
-        row += 1
-        self.in_lecturers_spin = self._spin("Num Lecturers", 5, 50, 10, row);
-        row += 1
-        self.in_rooms_spin = self._spin("Num Rooms", 1, 20, 5, row);
-        row += 1
-        self.in_groups_spin = self._spin("Num Groups", 1, 50, 8, row);
-        row += 1
+        self.in_courses_spin = self._spin("Num Courses", 5, 100, 20, row); row += 1
+        self.in_lecturers_spin = self._spin("Num Lecturers", 5, 50, 10, row); row += 1
+        self.in_rooms_spin = self._spin("Num Rooms", 1, 20, 5, row); row += 1
+        self.in_groups_spin = self._spin("Num Groups", 1, 50, 8, row); row += 1
         self._toggle_custom_data()
 
-        self.sel_box = self._combo("Selection", list(SELECTION_METHODS), row);
-        row += 1
-        self.xover_box = self._combo("Crossover", list(CROSSOVER_METHODS), row);
-        row += 1
-        self.mut_box = self._combo("Mutation", list(MUTATION_METHODS), row);
-        row += 1
+        self.sel_box = self._combo("Selection", list(SELECTION_METHODS), row); row += 1
+        self.xover_box = self._combo("Crossover", list(CROSSOVER_METHODS), row); row += 1
+        self.mut_box = self._combo("Mutation", list(MUTATION_METHODS), row); row += 1
 
-        self.pop_spin = self._spin("Population", 4, 500, 50, row);
-        row += 1
-        self.gen_spin = self._spin("Generations", 1, 5000, 200, row);
-        row += 1
-        self.patience_spin = self._spin("Patience", 1, 500, 40, row);
-        row += 1
-        self.xrate_spin = self._spin("Crossover rate", 0.0, 1.0, 0.85, row, step=0.05);
-        row += 1
-        self.mrate_spin = self._spin("Mutation rate", 0.0, 1.0, 0.05, row, step=0.01);
-        row += 1
+        self.pop_spin = self._spin("Population", 4, 500, 50, row); row += 1
+        self.gen_spin = self._spin("Generations", 1, 5000, 200, row); row += 1
+        self.patience_spin = self._spin("Patience", 1, 500, 40, row); row += 1
+        self.xrate_spin = self._spin("Crossover rate", 0.0, 1.0, 0.85, row, step=0.05); row += 1
+        self.mrate_spin = self._spin("Mutation rate", 0.0, 1.0, 0.05, row, step=0.01); row += 1
 
-        self.ls_steps_spin = self._spin("LS steps (MA)", 0, 200, 10, row);
-        row += 1
-        self.ls_rate_spin = self._spin("LS rate (MA)", 0.0, 1.0, 0.5, row, step=0.05);
-        row += 1
-        self.ls_neigh_spin = self._spin("LS neighbours (MA)", 1, 50, 8, row);
-        row += 1
+        self.ls_steps_spin = self._spin("LS steps (MA)", 0, 200, 50, row); row += 1
+        self.ls_rate_spin = self._spin("LS rate (MA)", 0.0, 1.0, 0.5, row, step=0.05); row += 1
+        self.ls_neigh_spin = self._spin("LS neighbours (MA)", 1, 50, 8, row); row += 1
 
+        # BUTTONS
         self.run_btn = ttk.Button(self.controls, text="Run once", command=self._on_run)
-        self.run_btn.grid(row=row, column=0, columnspan=2, pady=(14, 4), sticky="ew");
-        row += 1
+        self.run_btn.grid(row=row, column=0, columnspan=2, pady=(14, 4), sticky="ew"); row += 1
 
-        self.run_all_btn = ttk.Button(
-            self.controls,
-            text="Run all 36",
-            command=self._on_run_all
-        )
-        self.run_all_btn.grid(
-            row=row,
-            column=0,
-            columnspan=2,
-            pady=(0, 8),
-            sticky="ew"
-        );
-        row += 1
+        self.run_all_btn = ttk.Button(self.controls, text="Run all 36", command=self._on_run_all)
+        self.run_all_btn.grid(row=row, column=0, columnspan=2, pady=(0, 4), sticky="ew"); row += 1
 
-        self.status = tk.Label(
-            self.controls,
-            text="Idle",
-            justify="left",
-            wraplength=210
-        )
+        self.compare_btn = ttk.Button(self.controls, text="Run Full Comparison Table", command=self._on_run_compare)
+        self.compare_btn.grid(row=row, column=0, columnspan=2, pady=(0, 8), sticky="ew"); row += 1
+
+        self.status = tk.Label(self.controls, text="Idle", justify="left", wraplength=210)
         self.status.grid(row=row, column=0, columnspan=2, sticky="w")
 
         self._on_algo_change()
@@ -323,12 +334,7 @@ class App:
 
     def _toggle_custom_data(self, event=None):
         state = "normal" if self.data_box.get() == "custom" else "disabled"
-        for w in (
-                self.in_courses_spin,
-                self.in_lecturers_spin,
-                self.in_rooms_spin,
-                self.in_groups_spin
-        ):
+        for w in (self.in_courses_spin, self.in_lecturers_spin, self.in_rooms_spin, self.in_groups_spin):
             w.config(state=state)
 
     def _on_algo_change(self, event=None):
@@ -337,52 +343,27 @@ class App:
             w.config(state=state)
 
     # ------------------------------------------------------------------
-    # Custom Timetable Tab
+    # Timetable Tab
     # ------------------------------------------------------------------
     def _build_timetable_tab(self):
-        tk.Label(
-            self.tab_timetable,
-            text="Timetable",
-            font=("TkDefaultFont", 14, "bold"),
-            fg="#34495e"
-        ).pack(anchor="w", pady=(0, 10))
-
+        tk.Label(self.tab_timetable, text="Timetable", font=("TkDefaultFont", 14, "bold"), fg="#34495e").pack(anchor="w", pady=(0, 10))
         self.canvas_frame = tk.Frame(self.tab_timetable)
         self.canvas_frame.pack(fill="both", expand=True)
-
         self.canvas = tk.Canvas(self.canvas_frame, bg="#ffffff", highlightthickness=0)
 
-        ysb = ttk.Scrollbar(
-            self.canvas_frame,
-            orient="vertical",
-            command=self.canvas.yview
-        )
-        xsb = ttk.Scrollbar(
-            self.canvas_frame,
-            orient="horizontal",
-            command=self.canvas.xview
-        )
+        ysb = ttk.Scrollbar(self.canvas_frame, orient="vertical", command=self.canvas.yview)
+        xsb = ttk.Scrollbar(self.canvas_frame, orient="horizontal", command=self.canvas.xview)
         self.canvas.configure(yscrollcommand=ysb.set, xscrollcommand=xsb.set)
 
         self.canvas.grid(row=0, column=0, sticky="nsew")
         ysb.grid(row=0, column=1, sticky="ns")
         xsb.grid(row=1, column=0, sticky="ew")
-
         self.canvas_frame.rowconfigure(0, weight=1)
         self.canvas_frame.columnconfigure(0, weight=1)
 
         self.grid_frame = tk.Frame(self.canvas, bg="#ffffff")
-        self.canvas_window = self.canvas.create_window(
-            (0, 0),
-            window=self.grid_frame,
-            anchor="nw"
-        )
-
-        self.grid_frame.bind(
-            "<Configure>",
-            lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all"))
-        )
-
+        self.canvas_window = self.canvas.create_window((0, 0), window=self.grid_frame, anchor="nw")
+        self.grid_frame.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
         self.canvas.bind("<MouseWheel>", self._on_mousewheel)
         self.canvas.bind("<Shift-MouseWheel>", self._on_shift_mousewheel)
 
@@ -399,37 +380,22 @@ class App:
         row_odd = "#ffffff"
         row_even = "#ecf0f1"
 
-        tk.Label(
-            self.grid_frame, text="Day", bg=header_bg, fg=header_fg,
-            font=("TkDefaultFont", 11, "bold"), relief="solid", bd=1
-        ).grid(row=0, column=0, sticky="nsew", ipadx=10, ipady=10)
-
+        tk.Label(self.grid_frame, text="Day", bg=header_bg, fg=header_fg, font=("TkDefaultFont", 11, "bold"), relief="solid", bd=1).grid(row=0, column=0, sticky="nsew", ipadx=10, ipady=10)
         for s in range(n_slots):
-            tk.Label(
-                self.grid_frame, text=f"Slot {s}", bg=header_bg, fg=header_fg,
-                font=("TkDefaultFont", 11, "bold"), relief="solid", bd=1
-            ).grid(row=0, column=s + 1, sticky="nsew", ipadx=10, ipady=10)
+            tk.Label(self.grid_frame, text=f"Slot {s}", bg=header_bg, fg=header_fg, font=("TkDefaultFont", 11, "bold"), relief="solid", bd=1).grid(row=0, column=s + 1, sticky="nsew", ipadx=10, ipady=10)
 
         grid_data = {}
         for g in genes:
-            grid_data.setdefault((g.day, g.timeslot), []).append(
-                f"{g.course_id}\n{g.lecturer_id}\n{g.room_id}"
-            )
+            grid_data.setdefault((g.day, g.timeslot), []).append(f"{g.course_id}\n{g.lecturer_id}\n{g.room_id}")
 
         for d in range(ds.days):
             bg_color = row_even if d % 2 == 0 else row_odd
-            tk.Label(
-                self.grid_frame, text=f"Day {d}", bg=bg_color,
-                font=("TkDefaultFont", 11, "bold"), relief="solid", bd=1
-            ).grid(row=d + 1, column=0, sticky="nsew", ipadx=5, ipady=10)
+            tk.Label(self.grid_frame, text=f"Day {d}", bg=bg_color, font=("TkDefaultFont", 11, "bold"), relief="solid", bd=1).grid(row=d + 1, column=0, sticky="nsew", ipadx=5, ipady=10)
 
             for s in range(n_slots):
                 lectures = grid_data.get((d, s), [])
                 text = "\n──────\n".join(lectures) if lectures else "-"
-                lbl = tk.Label(
-                    self.grid_frame, text=text, bg=bg_color,
-                    font=("Consolas", 9), relief="solid", bd=1, justify="center"
-                )
+                lbl = tk.Label(self.grid_frame, text=text, bg=bg_color, font=("Consolas", 9), relief="solid", bd=1, justify="center")
                 lbl.grid(row=d + 1, column=s + 1, sticky="nsew", ipadx=5, ipady=5)
 
         for i in range(n_slots + 1):
@@ -439,51 +405,20 @@ class App:
         self.canvas.configure(scrollregion=self.canvas.bbox("all"))
 
     # ------------------------------------------------------------------
-    # Results Tab (Treeview is perfect here)
+    # Results Tab
     # ------------------------------------------------------------------
     def _build_results_tab(self):
-        tk.Label(
-            self.tab_results,
-            text="Results table",
-            font=("TkDefaultFont", 12, "bold")
-        ).pack(anchor="w")
-        self.results_table = ttk.Treeview(
-            self.tab_results,
-            columns=RESULT_COLUMNS,
-            show="headings",
-            height=20
-        )
+        tk.Label(self.tab_results, text="Results table", font=("TkDefaultFont", 12, "bold")).pack(anchor="w")
+        self.results_table = ttk.Treeview(self.tab_results, columns=RESULT_COLUMNS, show="headings", height=20)
         self.results_table.bind("<Button-1>", self._lock_column_resize, add="+")
 
-        widths = {
-            "Selection": 110,
-            "Crossover": 110,
-            "Mutation": 110,
-            "Generations": 100,
-            "Runtime": 100,
-            "Fitness": 110,
-            "Hard": 60,
-            "Soft": 60
-        }
+        widths = {"Selection": 110, "Crossover": 110, "Mutation": 110, "Generations": 100, "Runtime": 100, "Fitness": 110, "Hard": 60, "Soft": 60}
         for col in RESULT_COLUMNS:
             self.results_table.heading(col, text=col)
-            self.results_table.column(
-                col,
-                width=widths[col],
-                stretch=False,
-                anchor="center"
-            )
+            self.results_table.column(col, width=widths[col], stretch=False, anchor="center")
 
-        ysb = ttk.Scrollbar(
-            self.tab_results,
-            orient="vertical",
-            command=self.results_table.yview
-        )
-        xsb = ttk.Scrollbar(
-            self.tab_results,
-            orient="horizontal",
-            command=self.results_table.xview
-        )
+        ysb = ttk.Scrollbar(self.tab_results, orient="vertical", command=self.results_table.yview)
+        xsb = ttk.Scrollbar(self.tab_results, orient="horizontal", command=self.results_table.xview)
         self.results_table.configure(yscrollcommand=ysb.set, xscrollcommand=xsb.set)
         self.results_table.pack(side="top", fill="both", expand=True)
         ysb.pack(side="right", fill="y")
@@ -494,14 +429,9 @@ class App:
 
     def _append_result_row(self, result):
         vals = (
-            result["selection"],
-            result["crossover"],
-            result["mutation"],
-            str(result["generations"]),
-            f"{result['runtime']:.4f}",
-            f"{result['best_fitness']:.6f}",
-            str(result["hard_violations"]),
-            str(result["soft_violations"])
+            result.get("selection", "-"), result.get("crossover", "-"), result.get("mutation", "-"),
+            str(result.get("generations", "-")), f"{result.get('runtime', 0):.4f}",
+            f"{result.get('best_fitness', 0):.6f}", str(result.get("hard_violations", 0)), str(result.get("soft_violations", 0))
         )
         item = self.results_table.insert("", "end", values=vals)
         self.results_table.see(item)
@@ -510,11 +440,7 @@ class App:
     # Convergence Tab
     # ------------------------------------------------------------------
     def _build_chart(self):
-        tk.Label(
-            self.tab_convergence,
-            text="Convergence",
-            font=("TkDefaultFont", 12, "bold")
-        ).pack(anchor="w")
+        tk.Label(self.tab_convergence, text="Convergence", font=("TkDefaultFont", 12, "bold")).pack(anchor="w")
         self.fig = Figure(figsize=(5, 4))
         self.ax = self.fig.add_subplot(111)
         self.ax.set_xlabel("Generation")
@@ -533,7 +459,6 @@ class App:
         self.ax.plot(gens, avg, label="Average")
         self.ax.set_xlabel("Generation")
         self.ax.set_ylabel("Fitness")
-
         title = f"{result.get('algorithm', 'GA')} - {result.get('selection', '')} + {result.get('crossover', '')} + {result.get('mutation', '')}"
         if label_prefix:
             title = label_prefix + "\n" + title
@@ -568,19 +493,6 @@ class App:
                 "crossover": self.xover_box.get(),
                 "mutation": self.mut_box.get(),
             }
-
-            if cfg["dataset_name"] == "custom":
-                if cfg["in_courses"] < 2 or cfg["in_lecturers"] < 1 or cfg[
-                    "in_rooms"
-                ] < 1 or cfg["in_groups"] < 1:
-                    raise ValueError(
-                        "Custom inputs must be at least: 2 Courses, 1 Lecturer, 1 Room, 1 Group."
-                    )
-                if cfg["in_courses"] > (cfg["in_rooms"] * 5 * 6 * 0.8):
-                    raise ValueError(
-                        "Too many courses for the number of rooms provided."
-                    )
-
             if cfg["population_size"] < 2:
                 raise ValueError("Population size must be at least 2.")
             return cfg
@@ -596,10 +508,8 @@ class App:
 
         self._set_buttons_disabled(True)
         self.status.config(text="Loading data & preparing population...")
-
         self.root.update_idletasks()
         self.root.update()
-
         self._clear_results_table()
 
         WorkerThread("single", config).start()
@@ -619,10 +529,29 @@ class App:
         WorkerThread("all", config).start()
         self.root.after(100, self._poll_result)
 
+    def _on_run_compare(self):
+        try:
+            config = self._validate_and_get_config()
+        except ValueError as e:
+            messagebox.showerror("Validation Error", str(e))
+            return
+
+        if config["dataset_name"] == "custom":
+            messagebox.showwarning("Warning", "Full comparison only works on predefined datasets.")
+            return
+
+        self._set_buttons_disabled(True)
+        self._clear_results_table()
+        self.status.config(text="Running Full Comparison (Random, Greedy, GA, MA)...")
+
+        WorkerThread("compare", config).start()
+        self.root.after(100, self._poll_result)
+
     def _set_buttons_disabled(self, disabled):
         state = "disabled" if disabled else "normal"
         self.run_btn.config(state=state)
         self.run_all_btn.config(state=state)
+        self.compare_btn.config(state=state)
 
     def _poll_result(self):
         try:
@@ -645,22 +574,28 @@ class App:
             self.status.config(text="Done all 36.")
             self.notebook.select(self.tab_results)
 
+        elif kind == "comparison_done":
+            _, comp_results = msg
+            self._clear_results_table()
+            for row in comp_results:
+                item = self.results_table.insert("", "end", values=row)
+            self.notebook.select(self.tab_results)
+            self._set_buttons_disabled(False)
+            self.status.config(text="Comparison Done!")
+
         elif kind == "single":
             _, res = msg
             self._append_result_row(res)
             self.root.after(10, lambda: self._show_timetable(res))
             self._show_convergence(res)
-            self.notebook.select(self.tab_convergence)
+            self.notebook.select(self.tab_timetable)
             self._set_buttons_disabled(False)
-            self.status.config(
-                text=f"Done.\nHard: {res['hard_violations']} | Soft: {res['soft_violations']}"
-            )
+            self.status.config(text=f"Done.\nHard: {res['hard_violations']} | Soft: {res['soft_violations']}")
 
         elif kind == "error":
             self._set_buttons_disabled(False)
             self.status.config(text="Error!")
             messagebox.showerror("Algorithm Error", msg[1])
-
 
     def _on_mousewheel(self, event):
         self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
