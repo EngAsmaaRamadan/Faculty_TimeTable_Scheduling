@@ -57,7 +57,7 @@ RESULT_COLUMNS = [
 # 1. WORKER THREAD (Prevents GUI Freezing)
 # ----------------------------------------------------------------------
 result_queue = queue.Queue()
-stop_event = threading.Event()
+
 
 class WorkerThread(threading.Thread):
     def __init__(self, mode, config):
@@ -76,7 +76,6 @@ class WorkerThread(threading.Thread):
         except Exception:
             error_details = traceback.format_exc()
             result_queue.put(("error", error_details))
-            stop_event.is_set()
 
     def _setup_backend(self):
         if self.config["dataset_name"] == "custom":
@@ -135,17 +134,12 @@ class WorkerThread(threading.Thread):
         if self.config["algorithm"] == "MA":
             algorithm = MemeticAlgorithm(
                 local_search_steps=self.config["ls_steps"],
-                local_search_rate=self.config["ls_rate"],
-               #neighbours_per_step=self.config["ls_neighbours"],
-                neighbours_per_step=8,
-
-              use_delta_evaluation=False,
                 **common
             )
         else:
             algorithm = GeneticAlgorithm(**common)
 
-        result = algorithm.run(stop_event=stop_event)
+        result = algorithm.run()
         result["_dataset"] = dataset
         result.setdefault("algorithm", self.config["algorithm"])
 
@@ -160,12 +154,6 @@ class WorkerThread(threading.Thread):
         if self.config["algorithm"] == "MA":
             extra_kwargs = dict(
                 local_search_steps=self.config["ls_steps"],
-                local_search_rate=self.config["ls_rate"],
-               # neighbours_per_step=self.config["ls_neighbours"],
-                neighbours_per_step=8,
-
-               # use_delta_evaluation=True
-                use_delta_evaluation=False
             )
 
         total = len(SELECTION_METHODS) * len(CROSSOVER_METHODS) * len(MUTATION_METHODS)
@@ -173,14 +161,8 @@ class WorkerThread(threading.Thread):
         results = []
 
         for sel in SELECTION_METHODS:
-            if stop_event.is_set():
-                result_queue.put(("all_done", results))
-                return
             for xov in CROSSOVER_METHODS:
                 for mut in MUTATION_METHODS:
-                    if stop_event.is_set():
-                        result_queue.put(("all_done", results))
-                        return
                     counter += 1
                     algo = AlgorithmClass(
                         evaluator=evaluator, initial_population=population,
@@ -237,11 +219,6 @@ class WorkerThread(threading.Thread):
             mutation_rate=self.config["mutation_rate"],  # <___>
             patience=self.config["patience"],# <___>
             local_search_steps=self.config["ls_steps"],
-            local_search_rate=self.config["ls_rate"],  # <___>
-            neighbours_per_step=8,  # <___>
-            use_delta_evaluation=False, # <___>
-
-
             suitable_rooms=suitable_rooms
         )
         ma_res = ma.run()
@@ -327,12 +304,10 @@ class App:
         self.mrate_spin = self._spin("Mutation rate", 0.0, 1.0, 0.05, row, step=0.01); row += 1
 
         self.ls_steps_spin = self._spin("LS steps (MA)", 0, 200, 50, row); row += 1
-        self.ls_rate_spin = self._spin("LS rate (MA)", 0.0, 1.0, 0.5, row, step=0.05); row += 1
+        #self.ls_neigh_spin = self._spin("LS neighbours (MA)", 1, 50, 8, row); row += 1
 
         # BUTTONS
         self.run_btn = ttk.Button(self.controls, text="Run once", command=self._on_run)
-        self.stop_btn = ttk.Button(self.controls, text="⏹ Stop Run", command=self._on_stop, state="disabled")
-        self.stop_btn.grid(row=row, column=0, columnspan=2, pady=(0, 8), sticky="ew"); row += 1
         self.run_btn.grid(row=row, column=0, columnspan=2, pady=(14, 4), sticky="ew"); row += 1
 
         self.run_all_btn = ttk.Button(self.controls, text="Run all 36", command=self._on_run_all)
@@ -368,12 +343,9 @@ class App:
 
     def _on_algo_change(self, event=None):
         state = "normal" if self.algo_box.get() == "MA" else "disabled"
-        for w in (self.ls_steps_spin, self.ls_rate_spin):#, self.ls_neigh_spin):
+        for w in (self.ls_steps_spin,):
             w.config(state=state)
-    def _on_stop(self):
-        stop_event.set()
-        self.status.config(text="Stopping... (finishing current generation)")
-        self.stop_btn.config(state="disabled")
+
     # ------------------------------------------------------------------
     # Timetable Tab
     # ------------------------------------------------------------------
@@ -518,8 +490,6 @@ class App:
                 "crossover_rate": float(self.xrate_spin.get()),
                 "mutation_rate": float(self.mrate_spin.get()),
                 "ls_steps": int(self.ls_steps_spin.get()),
-                "ls_rate": float(self.ls_rate_spin.get()),
-              #  "ls_neighbours": int(self.ls_neigh_spin.get()),
                 "algorithm": self.algo_box.get(),
                 "selection": self.sel_box.get(),
                 "crossover": self.xover_box.get(),
@@ -543,7 +513,7 @@ class App:
         self.root.update_idletasks()
         self.root.update()
         self._clear_results_table()
-        stop_event.clear()
+
         WorkerThread("single", config).start()
         self.root.after(100, self._poll_result)
 
@@ -584,7 +554,6 @@ class App:
         self.run_btn.config(state=state)
         self.run_all_btn.config(state=state)
         self.compare_btn.config(state=state)
-        self.stop_btn.config(state="normal" if disabled else "disabled")
 
     def _poll_result(self):
         try:
@@ -604,12 +573,9 @@ class App:
 
         elif kind == "all_done":
             self._set_buttons_disabled(False)
-            if stop_event.is_set():
-                self.status.config(text="Stopped by user.")
-                stop_event.clear()
-            else:
-                self.status.config(text="Done all 36.")
+            self.status.config(text="Done all 36.")
             self.notebook.select(self.tab_results)
+
         elif kind == "comparison_done":
             _, comp_results = msg
             self._clear_results_table()
@@ -626,13 +592,7 @@ class App:
             self._show_convergence(res)
             self.notebook.select(self.tab_timetable)
             self._set_buttons_disabled(False)
-            if stop_event.is_set():
-                self.status.config(text="⏹ Stopped by user.")
-                stop_event.clear()
-            else:
-                self.status.config(
-                    text=f"Done.\nHard: {res['hard_violations']} | Soft: {res['soft_violations']}"
-                )
+            self.status.config(text=f"Done.\nHard: {res['hard_violations']} | Soft: {res['soft_violations']}")
 
         elif kind == "error":
             self._set_buttons_disabled(False)

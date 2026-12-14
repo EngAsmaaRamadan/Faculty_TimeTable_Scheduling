@@ -15,9 +15,10 @@ from GA_engine import GeneticAlgorithm
 from dataclasses import replace
 
 class MemeticAlgorithm(GeneticAlgorithm):
-    def __init__(self, *args, local_search_steps=10, **kwargs):
+    def __init__(self, *args, local_search_steps=10,local_search_rate=0.5, **kwargs):
         super().__init__(*args, **kwargs)
         self.local_search_steps = local_search_steps
+        self.local_search_rate = local_search_rate
 
     def local_search(self, chromosome):
         best = chromosome[:]
