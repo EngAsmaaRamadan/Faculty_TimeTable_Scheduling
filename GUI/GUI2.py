@@ -1,6 +1,3 @@
-"""
-Timetable GUI - Tkinter front-end for the GA / MA timetabling project.
-"""
 import traceback
 import os
 import sys
@@ -9,7 +6,6 @@ import queue
 from pathlib import Path
 import tkinter as tk
 from tkinter import ttk, messagebox
-
 # --- make the sibling folders importable ------------------------------
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -26,6 +22,8 @@ sys.path.append(str(ROOT_DIR / "GA"))
 
 # --- matplotlib: MUST select TkAgg before importing any backend ------
 import matplotlib
+import baseline
+
 matplotlib.use("TkAgg")
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
@@ -195,15 +193,12 @@ class WorkerThread(threading.Thread):
         result_queue.put(("all_done", results))
 
     def run_comparison(self):
-        """Runs Random, Greedy, GA, and MA on the chosen dataset and returns a summary."""
-        dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms = self._setup_backend()
+        """Runs GA and MA only on the chosen dataset and returns a summary."""
+        dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms = (
+            self._setup_backend()
+        )
 
-        # 1. Baselines
-        random.seed(42)
-        random_rows = baseline.run_random_baseline(dataset, evaluator, runs=3)
-        greedy_rows, _ = baseline.run_greedy_baseline(dataset, evaluator)
-
-        # 2. GA
+        # 1. GA
         ga = GeneticAlgorithm(
             evaluator=evaluator, initial_population=population,
             days=days, timeslots=timeslots, room_ids=room_ids,
@@ -215,7 +210,7 @@ class WorkerThread(threading.Thread):
         )
         ga_res = ga.run()
 
-        # 3. MA
+        # 2. MA
         ma = MemeticAlgorithm(
             evaluator=evaluator, initial_population=population,
             days=days, timeslots=timeslots, room_ids=room_ids,
@@ -228,24 +223,34 @@ class WorkerThread(threading.Thread):
         )
         ma_res = ma.run()
 
-        # Compile results
         comp_results = []
 
-        # Add Baselines
-        comp_results.append(("Random", "-", "-", "-", "0.001", f"{random_rows[0]['fitness']:.6f}", str(random_rows[0]['hard']), str(random_rows[0]['soft'])))
-        comp_results.append(("Greedy", "-", "-", "-", "0.050", f"{greedy_rows[0]['fitness']:.6f}", str(greedy_rows[0]['hard']), str(greedy_rows[0]['soft'])))
-
         # Add GA
-        comp_results.append(("GA", ga_res["selection"], ga_res["crossover"], ga_res["mutation"], f"{ga_res['runtime']:.2f}", f"{ga_res['best_fitness']:.6f}", str(ga_res['hard_violations']), str(ga_res['soft_violations'])))
+        comp_results.append((
+            "GA",
+            ga_res["selection"],
+            ga_res["crossover"],
+            ga_res["mutation"],
+            f"{ga_res['runtime']:.2f}",
+            f"{ga_res['best_fitness']:.6f}",
+            str(ga_res['hard_violations']),
+            str(ga_res['soft_violations'])
+        ))
 
         # Add MA
-        comp_results.append(("MA", ma_res["selection"], ma_res["crossover"], ma_res["mutation"], f"{ma_res['runtime']:.2f}", f"{ma_res['best_fitness']:.6f}", str(ma_res['hard_violations']), str(ma_res['soft_violations'])))
+        comp_results.append((
+            "MA",
+            ma_res["selection"],
+            ma_res["crossover"],
+            ma_res["mutation"],
+            f"{ma_res['runtime']:.2f}",
+            f"{ma_res['best_fitness']:.6f}",
+            str(ma_res['hard_violations']),
+            str(ma_res['soft_violations'])
+        ))
 
         result_queue.put(("comparison_done", comp_results))
 
-# ----------------------------------------------------------------------
-# GUI
-# ----------------------------------------------------------------------
 class App:
     def __init__(self, root):
         self.root = root

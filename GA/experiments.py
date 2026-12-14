@@ -66,11 +66,13 @@ def save_plot(path):
 
 RESULTS_DIR = "experiments_results"
 
-METHODS = ["Random", "Greedy", "GA", "MA"]
+METHODS = [ "GA", "MA"]
 
 DATASETS = [
     str(ROOT_DIR / "Data Model" / "data" / "small.json"),
-    str(ROOT_DIR / "Data Model" / "data" / "medium.json")
+    str(ROOT_DIR / "Data Model" / "data" / "medium.json"),
+    str(ROOT_DIR / "Data Model" / "data" / "large.json"),
+    str(ROOT_DIR / "Data Model" / "data" / "comp01.json")
 ]
 RUNS = 3
 POPULATION_SIZE = 50
@@ -202,7 +204,6 @@ def run_dataset(path, runs=RUNS):
     all_rows = random_rows + greedy_rows + ga_rows + ma_rows
     present = [m for m in METHODS if any(r["algorithm"] == m for r in all_rows)]
 
-    print()
     print("Dataset:", name, " lectures:", len(random_rows and baseline.build_events(dataset)))
     print("%-10s %8s %8s %12s %10s" % ("method", "hard", "soft", "fitness", "runtime"))
 

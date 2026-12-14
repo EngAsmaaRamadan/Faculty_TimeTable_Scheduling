@@ -4,6 +4,7 @@ import time
 import random
 from pathlib import Path
 
+# 1. Fix Paths
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -18,7 +19,6 @@ from evaluator import TimetableEvaluator
 from GA_experiments import run_all_experiments
 from GA_engine import GeneticAlgorithm
 from GA_visualization import plot_all_combinations
-import baseline
 
 try:
     from MA_engine import MemeticAlgorithm
@@ -29,7 +29,7 @@ except ImportError:
 
 
 def make_evaluator(dataset):
-    #Build the evaluator with all Hard and Soft constraints
+    """Build the evaluator with all Hard and Soft constraints."""
     return TimetableEvaluator(
         valid_combinations=get_valid_combinations(dataset),
         course_sizes={str(c.id): int(c.num_students) for c in dataset.courses},
@@ -41,10 +41,61 @@ def make_evaluator(dataset):
     )
 
 
+def print_best_combinations(results):
+    """Finds and prints the best combination for Fitness, Runtime, and Generations."""
+    print("\n" + "=" * 65)
+    print("🏆 BEST COMBINATIONS OUT OF 36 EXPERIMENTS 🏆")
+    print("=" * 65)
+
+    # 1. Best Fitness (Highest Fitness)
+    best_fitness_res = max(
+        results,
+        key=lambda r: (r["best_fitness"], -r["hard_violations"], -r["soft_violations"])
+    )
+    print("\n⭐ BEST FITNESS (Highest Fitness Score):")
+    print(
+        f"   Combination : {best_fitness_res['selection']} + {best_fitness_res['crossover']} + {best_fitness_res['mutation']}"
+    )
+    print(f"   Fitness     : {best_fitness_res['best_fitness']:.6f}")
+    print(
+        f"   Hard/Soft   : {best_fitness_res['hard_violations']} / {best_fitness_res['soft_violations']}"
+    )
+    print(f"   Generations : {best_fitness_res['generations']}")
+    print(f"   Runtime     : {best_fitness_res['runtime']:.4f} s")
+
+    # 2. Fastest Runtime (Lowest Runtime)
+    fastest_res = min(results, key=lambda r: r["runtime"])
+    print("\n FASTEST RUNTIME (Lowest Time):")
+    print(
+        f"   Combination : {fastest_res['selection']} + {fastest_res['crossover']} + {fastest_res['mutation']}"
+    )
+    print(f"   Runtime     : {fastest_res['runtime']:.4f} s")
+    print(f"   Fitness     : {fastest_res['best_fitness']:.6f}")
+    print(
+        f"   Hard/Soft   : {fastest_res['hard_violations']} / {fastest_res['soft_violations']}"
+    )
+    print(f"   Generations : {fastest_res['generations']}")
+
+    # 3. Fewest Generations (Lowest Generations)
+    fewest_gen_res = min(results, key=lambda r: r["generations"])
+    print("\n FEWEST GENERATIONS (Fastest Convergence):")
+    print(
+        f"   Combination : {fewest_gen_res['selection']} + {fewest_gen_res['crossover']} + {fewest_gen_res['mutation']}"
+    )
+    print(f"   Generations : {fewest_gen_res['generations']}")
+    print(f"   Fitness     : {fewest_gen_res['best_fitness']:.6f}")
+    print(
+        f"   Hard/Soft   : {fewest_gen_res['hard_violations']} / {fewest_gen_res['soft_violations']}"
+    )
+    print(f"   Runtime     : {fewest_gen_res['runtime']:.4f} s")
+
+    print("=" * 65 + "\n")
+
+
 def run_comparison_on_dataset(dataset_path, dataset_name):
-    #Runs all algorithms on a specific dataset and prints a summary
+    """Runs GA and MA only, and prints a summary."""
     print(f"\n{'=' * 60}")
-    print(f"🚀 RUNNING COMPARISON ON DATASET: {dataset_name.upper()}")
+    print(f" RUNNING COMPARISON ON DATASET: {dataset_name.upper()}")
     print(f"{'=' * 60}")
 
     dataset = load_ga_dataset(dataset_path)
@@ -56,20 +107,8 @@ def run_comparison_on_dataset(dataset_path, dataset_name):
     days, timeslots, room_ids = get_ga_resources(dataset)
     suitable_rooms = get_suitable_rooms(dataset)
 
-    # --- 1. Baselines ---
-    print("\n[1/3] Running Random & Greedy Baselines...")
-    random.seed(42)
-    random_rows = baseline.run_random_baseline(dataset, evaluator, runs=3)
-    greedy_rows, _ = baseline.run_greedy_baseline(dataset, evaluator)
-
-    # Approximate runtimes for baselines
-    for row in random_rows:
-        row["runtime"] = 0.001
-    for row in greedy_rows:
-        row["runtime"] = 0.050
-
-    # --- 2. GA ---
-    print("\n[2/3] Running Genetic Algorithm (GA)...")
+    # --- 1. GA ---
+    print("\n[1/2] Running Genetic Algorithm (GA)...")
     random.seed(42)
     pop = create_initial_population(dataset, 50)
 
@@ -87,10 +126,10 @@ def run_comparison_on_dataset(dataset_path, dataset_name):
         "runtime": time.time() - start
     }
 
-    # --- 3. MA ---
+    # --- 2. MA ---
     ma_row = None
     if HAS_MA:
-        print("\n[3/3] Running Memetic Algorithm (MA)...")
+        print("\n[2/2] Running Memetic Algorithm (MA)...")
         random.seed(42)
         pop = create_initial_population(dataset, 50)
 
@@ -115,20 +154,20 @@ def run_comparison_on_dataset(dataset_path, dataset_name):
             "runtime": time.time() - start
         }
 
-    # --- Print Final Table ---
-    all_rows = random_rows + greedy_rows + [ga_row]
+    # --- Print Summary Table (GA vs MA) ---
+    all_rows = [ga_row]
     if ma_row:
         all_rows.append(ma_row)
 
     print("\n" + "-" * 60)
-    print(f"SUMMARY RESULTS FOR {dataset_name.upper()}")
+    print(f"SUMMARY RESULTS FOR {dataset_name.upper()} (GA vs MA)")
     print("-" * 60)
     print(
         f"{'Method':<10} | {'Hard':<5} | {'Soft':<5} | {'Fitness':<10} | {'Runtime (s)':<10}"
     )
     print("-" * 60)
 
-    for method in ["Random", "Greedy", "GA", "MA"]:
+    for method in ["GA", "MA"]:
         method_rows = [r for r in all_rows if r["algorithm"] == method]
         if not method_rows:
             continue
@@ -146,21 +185,14 @@ def run_comparison_on_dataset(dataset_path, dataset_name):
 
 def main():
     data_dir = Path(ROOT) / "Data Model" / "data"
-
-    # Define all 4 datasets
     datasets = {
         "Small (default)": str(data_dir / "small.json"),
-        "Medium": str(data_dir / "medium.json"),
         "Large": str(data_dir / "large.json"),
         "Comp01": str(data_dir / "comp01.json")
     }
 
-    for name, path in datasets.items():
-        if not os.path.exists(path):
-            print(f" Warning: File not found -> {path}")
-
-    # 1. Run the 45 GA Combinations ONLY on the Small dataset (for the charts)
-    print("=== RUNNING 45 GA EXPERIMENTS ON SMALL DATASET ===")
+    # 1. Run 36 GA Combinations on Small Dataset
+    print("=== RUNNING 36 GA EXPERIMENTS ON SMALL DATASET ===")
     small_dataset = load_ga_dataset(datasets["Small (default)"])
     if small_dataset:
         evaluator = make_evaluator(small_dataset)
@@ -173,15 +205,16 @@ def main():
             generations=300, patience=60, seed=42, suitable_rooms=suitable_rooms,
         )
 
-        # Generate the 3 comparison charts for the 45 combinations
+        #  Call the function to print the best combinations HERE
+        print_best_combinations(results)
+
+        # Plot the visualizations
         plot_all_combinations(results)
 
-    # 2. Run the Full Comparison (Baselines + GA + MA) on ALL datasets
+    # 2. Run GA vs MA Comparison on all datasets
     for name, path in datasets.items():
         if os.path.exists(path):
             run_comparison_on_dataset(path, name)
-        else:
-            print(f"Skipping {name} (File not found)")
 
 
 if __name__ == "__main__":
