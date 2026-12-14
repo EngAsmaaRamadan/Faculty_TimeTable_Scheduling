@@ -152,7 +152,7 @@ class GeneticAlgorithm:
 
         self.population = new_population
 
-    def run(self):
+    def run(self, stop_event=None):
         start_time = time.time()
         best_solution = None
         best_result = None
@@ -165,6 +165,8 @@ class GeneticAlgorithm:
         actual_generations = 0
 
         for generation in range(self.generations):
+            if stop_event and stop_event.is_set():
+                break
             results = self.evaluate_population()
             results = self.sort_population(results)
 
