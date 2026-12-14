@@ -25,7 +25,11 @@ import time
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-
+import sys
+from pathlib import Path
+BASE_DIR = Path(__file__).resolve().parent
+ROOT_DIR = BASE_DIR.parent
+sys.path.append(str(ROOT_DIR / "Data Model"))
 from dataset_io import load_json
 from GA_dataset import (
     create_initial_population,
@@ -64,8 +68,10 @@ RESULTS_DIR = "experiments_results"
 
 METHODS = ["Random", "Greedy", "GA", "MA"]
 
-DATASETS = ["data/small.json", "data/medium.json"]
-
+DATASETS = [
+    str(ROOT_DIR / "Data Model" / "data" / "small.json"),
+    str(ROOT_DIR / "Data Model" / "data" / "medium.json")
+]
 RUNS = 3
 POPULATION_SIZE = 50
 GENERATIONS = 200

@@ -142,3 +142,14 @@ def get_conflicting_pairs(dataset):
             if not course_groups[a].isdisjoint(course_groups[b]):
                 pairs.add(tuple(sorted((a, b))))
     return pairs
+
+def get_suitable_rooms(dataset):
+    sizes = {str(c.id): int(c.num_students) for c in dataset.courses}
+    result = {}
+    for course_id, required in sizes.items():
+        result[course_id] = [
+            str(r.id) for r in dataset.rooms if int(r.capacity) >= required
+        ]
+        if not result[course_id]:
+            raise ValueError(f"No room fits course {course_id} ({required} students)")
+    return result

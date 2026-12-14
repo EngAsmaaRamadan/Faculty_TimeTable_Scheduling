@@ -93,7 +93,7 @@ def room_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=No
             result[i] = replace(gene, room_id=random.choice(allowed))
     return result
 
-def time_mutation(chromosome, days, timeslots, room_ids, rate):
+def time_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None):
     result = chromosome[:]
 
     for i, gene in enumerate(result):
@@ -102,29 +102,40 @@ def time_mutation(chromosome, days, timeslots, room_ids, rate):
 
     return result
 
-def swap_mutation(chromosome, days, timeslots, room_ids, rate):
+def swap_mutation(chromosome, days, timeslots, room_ids, rate, suitable_rooms=None):
     result = chromosome[:]
-
     if len(result) >= 2 and random.random() < rate:
         i, j = random.sample(range(len(result)), 2)
-
-        gene1 = result[i]
-        gene2 = result[j]
-
-        result[i] = replace(
-            gene1,
-            day=gene2.day,
-            timeslot=gene2.timeslot,
-            room_id=gene2.room_id
+        result[i], result[j] = (
+            replace(result[i], day=result[j].day, timeslot=result[j].timeslot),
+            replace(result[j], day=result[i].day, timeslot=result[i].timeslot),
         )
+    return result
 
-        result[j] = replace(
-            gene2,
-            day=gene1.day,
-            timeslot=gene1.timeslot,
-            room_id=gene1.room_id
-        )
+def guided_mutation(chromosome, days, timeslots, room_ids, rate,
+                    suitable_rooms=None, evaluator=None):
+    result = chromosome[:]
+    if not evaluator:
+        return random_mutation(result, days, timeslots, room_ids, rate, suitable_rooms)
 
+    _, base_details = evaluator.calculate_fitness(result)
+    base_total = base_details["hard_violations"] + base_details["soft_violations"]
+
+    for i, gene in enumerate(result):
+        if random.random() >= rate:
+            continue
+
+        trial = result[:i] + result[i+1:]
+        best = (gene, base_total)
+        for d in days:
+            for t in timeslots:
+                candidate = replace(gene, day=d, timeslot=t)
+                trial_full = trial + [candidate]
+                _, det = evaluator.calculate_fitness(trial_full)
+                score = det["hard_violations"] + det["soft_violations"]
+                if score < best[1]:
+                    best = (candidate, score)
+        result[i] = best[0]
     return result
 
 #  METHODS 
@@ -145,5 +156,6 @@ MUTATION_METHODS = {
     "Random": random_mutation,
     "Time Only": time_mutation,
     "Room Only": room_mutation,
-    "Swap": swap_mutation
+    "Swap": swap_mutation,
+    "Guided": guided_mutation,
 }

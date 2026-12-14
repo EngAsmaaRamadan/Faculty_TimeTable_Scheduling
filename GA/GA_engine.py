@@ -132,7 +132,8 @@ class GeneticAlgorithm:
 
         population_size = len(self.population)
 
-        new_population = [ deepcopy(self.population[0]) ]
+        elite_count = max(2, population_size // 10)
+        new_population = [deepcopy(self.population[i]) for i in range(elite_count)]
 
         if population_size > 1:
             new_population.append( deepcopy(self.population[1]) )

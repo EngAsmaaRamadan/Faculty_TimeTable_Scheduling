@@ -1,7 +1,8 @@
 import matplotlib.pyplot as plt
 
-def plot_all_combinations(results):
+path = "./experiments_results/"
 
+def plot_all_combinations(results):
     names = [
         f"{r['selection']}\n{r['crossover']}\n{r['mutation']}"
         for r in results
@@ -21,6 +22,7 @@ def plot_all_combinations(results):
     plt.ylabel("Runtime (seconds)")
 
     plt.tight_layout()
+    plt.savefig(path+'Runtime comparison.png')
     plt.show()
 
     # Generations comparison
@@ -33,6 +35,7 @@ def plot_all_combinations(results):
     plt.ylabel("Generations")
 
     plt.tight_layout()
+    plt.savefig(path+'Generations comparison.png')
     plt.show()
 
     # Fitness comparison
@@ -45,22 +48,20 @@ def plot_all_combinations(results):
     plt.ylabel("Fitness")
 
     plt.tight_layout()
+    plt.savefig(path+'Fitness comparison.png')
+
     plt.show()
 
 def plot_convergence(result):
-
-    plt.figure(figsize=(8, 5))
-
-    plt.plot( result["best_history"], label="Best Fitness" )
-
-    plt.plot( result["average_history"], label="Average Fitness" )
-
-    plt.title( result["selection"] + " + " + result["crossover"] + " + " + result["mutation"] )
-
-    plt.xlabel("Generation")
-    plt.ylabel("Fitness")
-
+    plt.figure(figsize=(8,5))
+    plt.plot(result["best_history"], label="Best")
+    plt.plot(result["average_history"], label="Average")
+    if "soft_history" in result:
+        plt.plot(result["soft_history"], label="Best soft violations", linestyle="--")
+    plt.title(f"{result['selection']} + {result['crossover']} + {result['mutation']}")
+    plt.xlabel("Generation"); plt.ylabel("Value")
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
+    plt.savefig(path + 'history.png')
     plt.show()

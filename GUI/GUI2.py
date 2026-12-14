@@ -147,10 +147,22 @@ class WorkerThread(threading.Thread):
         else:
             algorithm = GeneticAlgorithm(**common)
 
+        result = algorithm.run()
+
+        result["_dataset"] = dataset
+        result.setdefault("algorithm", self.config["algorithm"])
+
+        result_queue.put(("single", result))
+
     def run_all(self):
         dataset, days, timeslots, room_ids, evaluator, population, suitable_rooms = (
             self._setup_backend()
         )
+
+        AlgorithmClass = (
+            MemeticAlgorithm if self.config["algorithm"] == "MA" else GeneticAlgorithm
+        )
+
         extra_kwargs = {}
         if self.config["algorithm"] == "MA":
             extra_kwargs = dict(
@@ -159,17 +171,35 @@ class WorkerThread(threading.Thread):
                 neighbours_per_step=self.config["ls_neighbours"],
                 use_delta_evaluation=True
             )
-        algo = AlgorithmClass(
-            evaluator=evaluator, initial_population=population,
-            days=days, timeslots=timeslots, room_ids=room_ids,
-            selection_name=sel, crossover_name=xov, mutation_name=mut,
-            crossover_rate=self.config["crossover_rate"],
-            generations=self.config["generations"],
-            mutation_rate=self.config["mutation_rate"],
-            patience=self.config["patience"],
-            suitable_rooms=suitable_rooms,
-            **extra_kwargs
-        )
+
+        total = len(SELECTION_METHODS) * len(CROSSOVER_METHODS) * len(MUTATION_METHODS)
+        counter = 0
+        results = []
+
+        for sel in SELECTION_METHODS:
+            for xov in CROSSOVER_METHODS:
+                for mut in MUTATION_METHODS:
+                    counter += 1
+                    algo = AlgorithmClass(
+                        evaluator=evaluator, initial_population=population,
+                        days=days, timeslots=timeslots, room_ids=room_ids,
+                        selection_name=sel, crossover_name=xov, mutation_name=mut,
+                        crossover_rate=self.config["crossover_rate"],
+                        generations=self.config["generations"],
+                        mutation_rate=self.config["mutation_rate"],
+                        patience=self.config["patience"],
+                        suitable_rooms=suitable_rooms,
+                        **extra_kwargs
+                    )
+
+                    result = algo.run()
+                    result["_dataset"] = dataset
+                    result.setdefault("algorithm", self.config["algorithm"])
+                    results.append(result)
+
+                    result_queue.put(("experiment", counter, total, result))
+
+        result_queue.put(("all_done", results))
 
 
 # ----------------------------------------------------------------------
