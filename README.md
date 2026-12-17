@@ -60,3 +60,5 @@ To rebuild the generated datasets, run:
 - `MA_engine.py`, `MA_local_search.py`, `MA_delta.py`: the Memetic Algorithm
 - `baseline.py`: the Random and Greedy baselines
 - `experiments.py`: runs the comparison and produces the results
+
+repo link: https://github.com/EngAsmaaRamadan/Faculty_TimeTable_Scheduling
